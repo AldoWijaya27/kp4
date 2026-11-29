@@ -7,6 +7,15 @@
  * Entry point Web App — Serve HTML
  */
 function doGet(e) {
+  try {
+    verifyAllowedUser();
+  } catch (err) {
+    return HtmlService.createHtmlOutput(renderAccessDeniedHtml(err.message))
+      .setTitle('Akses Ditolak — KP4')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
+
   initializeSheets(); // Pastikan sheets ada saat pertama kali dibuka
 
   var template = HtmlService.createTemplateFromFile('index');
@@ -33,6 +42,7 @@ function include(filename) {
  */
 function apiGetDashboardData(year) {
   try {
+    verifyAllowedUser();
     var cfg      = getConfig();
     var yearToUse = year || cfg.year;
     var employees = getEmployeeListWithStatus(yearToUse);
@@ -67,6 +77,7 @@ function apiGetDashboardData(year) {
  */
 function apiSaveEmployee(employeeData) {
   try {
+    verifyAllowedUser();
     var result = saveEmployeeData(employeeData);
     return result;
   } catch (e) {
@@ -82,6 +93,7 @@ function apiSaveEmployee(employeeData) {
  */
 function apiGetOutputFolderUrl(year) {
   try {
+    verifyAllowedUser();
     var cfg = getConfig();
     if (!cfg.outputFolderId) return '';
     var yearFolder = getOrCreateYearFolder(cfg.outputFolderId, year || cfg.year);
@@ -99,6 +111,7 @@ function apiGetOutputFolderUrl(year) {
  */
 function apiSearchEmployees(query, year) {
   try {
+    verifyAllowedUser();
     var cfg      = getConfig();
     var yearToUse = year || cfg.year;
     var results   = searchEmployeesWithStatus(query, yearToUse);
@@ -116,6 +129,7 @@ function apiSearchEmployees(query, year) {
  */
 function apiGenerateSingle(nip, mode) {
   try {
+    verifyAllowedUser();
     return generateSingle(nip, mode || 'skip');
   } catch(e) {
     return { success: false, error: e.message };
@@ -131,6 +145,7 @@ function apiGenerateSingle(nip, mode) {
  */
 function apiGenerateBatch(nips, year, mode) {
   try {
+    verifyAllowedUser();
     if (!nips || nips.length === 0) {
       return { success: false, error: 'Tidak ada NIP yang diberikan.' };
     }
@@ -148,6 +163,7 @@ function apiGenerateBatch(nips, year, mode) {
  */
 function apiGetAllNIPs(year) {
   try {
+    verifyAllowedUser();
     var employees = getAllEmployees();
     var nips = employees.map(function(e) { return e.employee.nip; });
     return { success: true, nips: nips, total: nips.length };
@@ -163,6 +179,7 @@ function apiGetAllNIPs(year) {
  */
 function apiUpdateProcessDate(dateStr) {
   try {
+    verifyAllowedUser();
     return updateProcessDate(dateStr);
   } catch(e) {
     return { success: false, error: e.message };
@@ -175,6 +192,7 @@ function apiUpdateProcessDate(dateStr) {
  */
 function apiInitialize() {
   try {
+    verifyAllowedUser();
     return initializeSheets();
   } catch(e) {
     return { success: false, error: e.message };
@@ -187,6 +205,7 @@ function apiInitialize() {
  */
 function apiGetConfig() {
   try {
+    verifyAllowedUser();
     var cfg = getConfig();
     return {
       success     : true,
@@ -208,6 +227,7 @@ function apiGetConfig() {
  */
 function apiGetEmployeeLog(nip, year) {
   try {
+    verifyAllowedUser();
     var cfg       = getConfig();
     var yearToUse = year || cfg.year;
     var log       = getLatestLogByNIP(nip, yearToUse);
@@ -224,6 +244,7 @@ function apiGetEmployeeLog(nip, year) {
  */
 function apiGetEmployeeDetails(nip) {
   try {
+    verifyAllowedUser();
     var empData = getEmployeeByNIP(nip);
     if (!empData) return { success: false, error: 'Pegawai tidak ditemukan.' };
     
@@ -255,6 +276,7 @@ function apiGetEmployeeDetails(nip) {
  */
 function apiImportExcel(data2D) {
   try {
+    verifyAllowedUser();
     return importExcelData(data2D);
   } catch (e) {
     return { success: false, error: e.message };
